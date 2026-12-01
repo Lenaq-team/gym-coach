@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
 import { PageWrapper } from '@/components/layout/PageWrapper'
 import { useClient, useUpdateClient } from '@/hooks/useAuth'
 import { useProgressMeasurements, usePersonalRecords, useProgressPhotos, useUploadProgressMedia } from '@/hooks/useProgress'
-import { useClientRoutines, useRoutine, useUpdateClientRoutine } from '@/hooks/useRoutines'
-import { useAuthStore } from '@/stores/authStore'
+import { useClientRoutines, useRoutine } from '@/hooks/useRoutines'
 import { Card } from '@/components/ui/Card'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
@@ -15,19 +14,19 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { Modal } from '@/components/ui/Modal'
 import { formatDate } from '@/utils/formatDate'
 import { formatUnit } from '@/utils/formatUnit'
-import { AssignRoutineModal } from '@/components/coach/AssignRoutineModal'
 import {
   GENDER_OPTIONS,
   FITNESS_LEVEL_OPTIONS,
   GENDER_LABEL,
   FITNESS_LEVEL_LABEL,
 } from '@/constants/client.const'
+import { XCircle, BarChart3, ClipboardList, Trophy, Camera, Video, ArrowRight } from 'lucide-react'
 
-const TABS = ['Info', 'Métricas', 'Plan', 'PRs', 'Fotos']
+const TABS = ['Plan', 'Info', 'Métricas', 'PRs', 'Fotos']
 
 export default function CoachClientDetail() {
   const { id } = useParams()
-  const [activeTab, setActiveTab] = useState('Info')
+  const [activeTab, setActiveTab] = useState('Plan')
   const { data: client, isLoading } = useClient(id)
 
   if (isLoading) {
@@ -46,7 +45,7 @@ export default function CoachClientDetail() {
     return (
       <PageWrapper title="Cliente">
         <EmptyState
-          icon="❌"
+          icon={XCircle}
           title="Cliente no encontrado"
           description="No se pudo cargar la información del cliente"
         />
@@ -284,7 +283,7 @@ function MetricsTab({ clientId }) {
     <div className="space-y-4">
       {latest ? (
         <>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Card>
               <div className="text-2xl font-bold text-accent">{latest.weight_kg || '-'}</div>
               <div className="text-sm text-zinc-400">Peso (kg)</div>
@@ -319,7 +318,7 @@ function MetricsTab({ clientId }) {
         </>
       ) : (
         <EmptyState
-          icon="📊"
+          icon={BarChart3}
           title="Sin mediciones"
           description="Aún no hay mediciones registradas"
         />
@@ -329,71 +328,38 @@ function MetricsTab({ clientId }) {
 }
 
 function PlanTab({ clientId }) {
-  const coachId = useAuthStore((s) => s.coachId)
-  const [isAssignOpen, setIsAssignOpen] = useState(false)
   const { data: clientRoutines, isLoading } = useClientRoutines(clientId)
-  const updateClientRoutine = useUpdateClientRoutine()
 
   const activeRoutine = clientRoutines?.find((cr) => cr.is_active)
-  const pastRoutines = clientRoutines?.filter((cr) => !cr.is_active) ?? []
-
-  const handleDeactivate = (clientRoutineId) => {
-    updateClientRoutine.mutate({ clientRoutineId, updates: { is_active: false }, clientId })
-  }
 
   if (isLoading) return <SkeletonCard />
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button size="sm" onClick={() => setIsAssignOpen(true)}>
-          + Asignar rutina
-        </Button>
-      </div>
-
       {activeRoutine ? (
         <div className="space-y-3">
           <h3 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider">Rutina activa</h3>
-          <ActiveRoutineCard routine={activeRoutine} onDeactivate={() => handleDeactivate(activeRoutine.id)} />
+          <ActiveRoutineSummaryCard routine={activeRoutine} />
         </div>
       ) : (
         <EmptyState
-          icon="📋"
+          icon={ClipboardList}
           title="Sin rutina activa"
-          description="Asigna una rutina a este cliente para que pueda ver su plan"
+          description="Asigna una rutina a este cliente desde la vista de Entrenamiento"
         />
       )}
 
-      {pastRoutines.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider">Historial</h3>
-          {pastRoutines.map((cr) => (
-            <Card key={cr.id}>
-              <div className="flex justify-between items-center">
-                <div>
-                  <div className="font-semibold text-zinc-300">{cr.routine?.name}</div>
-                  {cr.start_date && (
-                    <div className="text-xs text-zinc-500 mt-1">{formatDate(cr.start_date)}</div>
-                  )}
-                </div>
-                <Badge variant="secondary">Inactiva</Badge>
-              </div>
-            </Card>
-          ))}
-        </div>
-      )}
-
-      <AssignRoutineModal
-        isOpen={isAssignOpen}
-        onClose={() => setIsAssignOpen(false)}
-        clientId={clientId}
-        coachId={coachId}
-      />
+      <Link
+        to={`/coach/routines?client=${clientId}&tab=plan`}
+        className="flex items-center justify-center gap-1 text-sm text-accent hover:text-accent/80 transition-colors py-2"
+      >
+        Ver plan completo <ArrowRight className="w-4 h-4" />
+      </Link>
     </div>
   )
 }
 
-function ActiveRoutineCard({ routine, onDeactivate }) {
+function ActiveRoutineSummaryCard({ routine }) {
   const { data: fullRoutine } = useRoutine(routine.routine_id)
 
   const totalExercises = fullRoutine?.routine_days?.reduce((acc, day) =>
@@ -426,14 +392,6 @@ function ActiveRoutineCard({ routine, onDeactivate }) {
         {routine.notes && (
           <div className="text-sm text-zinc-400 bg-zinc-800 rounded-lg px-3 py-2">{routine.notes}</div>
         )}
-        <div className="pt-1">
-          <button
-            onClick={onDeactivate}
-            className="text-xs text-zinc-500 hover:text-red-400 transition-colors"
-          >
-            Desactivar rutina
-          </button>
-        </div>
       </div>
     </Card>
   )
@@ -447,7 +405,7 @@ function PRsTab({ clientId }) {
   if (!records?.length) {
     return (
       <EmptyState
-        icon="🏆"
+        icon={Trophy}
         title="Sin récords personales"
         description="Aún no hay récords registrados"
       />
@@ -477,7 +435,9 @@ function PRsTab({ clientId }) {
                 {formatUnit(record.value, record.unit)}
               </div>
               {isRecent(record.recorded_at) && (
-                <Badge variant="success">🏆 Nuevo PR</Badge>
+                <Badge variant="success">
+                  <span className="flex items-center gap-1"><Trophy className="w-3.5 h-3.5" /> Nuevo PR</span>
+                </Badge>
               )}
             </div>
           </div>
@@ -541,12 +501,12 @@ function PhotosTab({ clientId }) {
 
       {!media?.length ? (
         <EmptyState
-          icon="📸"
+          icon={Camera}
           title="Sin multimedia de progreso"
           description="Aún no hay fotos ni videos registrados"
         />
       ) : (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
           {media.map((item) => (
             <MediaItem key={item.id} item={item} />
           ))}
@@ -667,7 +627,7 @@ function MediaItem({ item }) {
       <div className="absolute bottom-0 left-0 right-0 bg-black/70 px-2 py-1">
         <div className="flex items-center justify-between gap-1">
           <span className="text-xs text-zinc-300">{formatDate(item.photo_date)}</span>
-          {isVideo && <span className="text-xs">🎥</span>}
+          {isVideo && <Video className="w-3.5 h-3.5 text-zinc-300" />}
         </div>
         {item.notes && (
           <p className="text-xs text-zinc-400 truncate">{item.notes}</p>

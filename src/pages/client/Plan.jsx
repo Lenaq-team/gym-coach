@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { SkeletonCard } from '@/components/ui/Skeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { Play, Lightbulb, ChevronUp, ChevronDown, Circle, Dumbbell, ClipboardList } from 'lucide-react'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -159,13 +160,15 @@ function ExerciseRow({ rde, config, orderIndex }) {
         href={ytUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="block text-accent text-sm"
+        className="flex items-center gap-1 text-accent text-sm"
       >
-        ▶ Ver técnica
+        <Play className="w-4 h-4" /> Ver técnica
       </a>
 
       {rde.notes && (
-        <p className="text-sm italic text-zinc-400">💡 {rde.notes}</p>
+        <p className="flex items-start gap-1.5 text-sm italic text-zinc-400">
+          <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" /> {rde.notes}
+        </p>
       )}
 
       {config?.weight_kg && (
@@ -196,7 +199,9 @@ function DayCard({ day, configMap, defaultOpen }) {
             <span className="text-xs text-zinc-500">~{day.estimated_duration} min</span>
           ) : null}
         </div>
-        <span className="text-zinc-500 text-sm">{open ? '▲' : '▼'}</span>
+        <span className="text-zinc-500">
+          {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        </span>
       </button>
 
       {open && (
@@ -209,7 +214,7 @@ function DayCard({ day, configMap, defaultOpen }) {
             return (
               <div key={section.id}>
                 <div className="flex items-center gap-3 mb-3">
-                  <span className="text-zinc-500 text-xs">●</span>
+                  <Circle className="w-2 h-2 text-zinc-500 fill-current" />
                   <span className="text-xs font-bold uppercase tracking-[0.15em] text-zinc-300">{section.name}</span>
                   <div className="flex-1 h-px bg-zinc-800" />
                 </div>
@@ -309,7 +314,7 @@ function ActiveRoutineView({ activeRoutine }) {
 
       {days.length === 0 && (
         <EmptyState
-          icon="🏋️"
+          icon={Dumbbell}
           title="Sin días configurados"
           description="Tu coach aún no ha agregado días a esta rutina"
         />
@@ -343,7 +348,7 @@ export default function ClientPlan() {
 
         {!isLoading && activeRoutines.length === 0 && (
           <EmptyState
-            icon="📋"
+            icon={ClipboardList}
             title="Sin plan activo"
             description="Tu coach aún no ha asignado una rutina"
           />

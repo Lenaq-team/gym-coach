@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { Button } from '@/components/ui/Button'
 import { useNavigate } from 'react-router-dom'
 import { getFitnessLabel } from '@/utils/formatClient'
+import { Users } from 'lucide-react'
 
 export default function CoachDashboard() {
   const navigate = useNavigate()
@@ -53,7 +54,7 @@ export default function CoachDashboard() {
 
           {!isLoading && clients?.length === 0 && (
             <EmptyState
-              icon="👥"
+              icon={Users}
               title="Sin clientes"
               description="Aún no tienes clientes asignados"
               action={
@@ -64,7 +65,7 @@ export default function CoachDashboard() {
             />
           )}
 
-          <div className="space-y-3">
+          <div className="space-y-3 md:space-y-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-3">
             {clients?.slice(0, 5).map((client) => (
               <Card 
                 key={client.id}

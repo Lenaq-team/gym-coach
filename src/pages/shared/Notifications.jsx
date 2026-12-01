@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { SkeletonCard } from '@/components/ui/Skeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { formatDateRelative } from '@/utils/formatDate'
+import { Bell } from 'lucide-react'
 
 export default function Notifications() {
   const profileId = useAuthStore((state) => state.profileId)
@@ -17,7 +18,7 @@ export default function Notifications() {
   }
 
   return (
-    <PageWrapper title="Notificaciones" showNav={false}>
+    <PageWrapper title="Notificaciones" showNav={false} containerClassName="md:max-w-2xl">
       <div className="py-4 space-y-4">
         {notifications?.some(n => !n.read_at) && (
           <Button 
@@ -40,7 +41,7 @@ export default function Notifications() {
 
         {!isLoading && notifications?.length === 0 && (
           <EmptyState
-            icon="🔔"
+            icon={Bell}
             title="Sin notificaciones"
             description="No tienes notificaciones en este momento"
           />

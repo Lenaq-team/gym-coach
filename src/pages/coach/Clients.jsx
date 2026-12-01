@@ -12,6 +12,7 @@ import { SkeletonCard } from '@/components/ui/Skeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { AddClientModal } from '@/components/coach/AddClientModal'
 import { FITNESS_LEVEL_LABEL } from '@/constants/client.const'
+import { Users } from 'lucide-react'
 
 export default function CoachClients() {
   const navigate = useNavigate()
@@ -54,7 +55,7 @@ export default function CoachClients() {
 
         {!isLoading && filteredClients?.length === 0 && (
           <EmptyState
-            icon="👥"
+            icon={Users}
             title={searchTerm ? 'Sin resultados' : 'Sin clientes'}
             description={
               searchTerm
@@ -64,42 +65,44 @@ export default function CoachClients() {
           />
         )}
 
-        {filteredClients?.map((client) => (
-          <Card
-            key={client.id}
-            className="cursor-pointer hover:bg-zinc-800/50 transition-colors"
-            onClick={() => navigate(`/coach/client/${client.id}`)}
-          >
-            <div className="flex items-center gap-3">
-              <Avatar
-                src={client.avatar_url}
-                alt={client.full_name || 'Cliente'}
-                size="lg"
-              />
-              <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-lg truncate">
-                  {client.full_name || 'Sin nombre'}
-                </h3>
-                <p className="text-sm text-zinc-400 mb-1 truncate">
-                  {Array.isArray(client.goals) && client.goals.length > 0
-                    ? client.goals[0]
-                    : 'Sin objetivos'}
-                </p>
-                <div className="flex gap-2">
-                  {client.fitness_level && (
-                    <Badge variant="default">
-                      {FITNESS_LEVEL_LABEL[client.fitness_level] ?? client.fitness_level}
-                    </Badge>
-                  )}
+        <div className="space-y-4 md:space-y-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-4">
+          {filteredClients?.map((client) => (
+            <Card
+              key={client.id}
+              className="cursor-pointer hover:bg-zinc-800/50 transition-colors"
+              onClick={() => navigate(`/coach/client/${client.id}`)}
+            >
+              <div className="flex items-center gap-3">
+                <Avatar
+                  src={client.avatar_url}
+                  alt={client.full_name || 'Cliente'}
+                  size="lg"
+                />
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-semibold text-lg truncate">
+                    {client.full_name || 'Sin nombre'}
+                  </h3>
+                  <p className="text-sm text-zinc-400 mb-1 truncate">
+                    {Array.isArray(client.goals) && client.goals.length > 0
+                      ? client.goals[0]
+                      : 'Sin objetivos'}
+                  </p>
+                  <div className="flex gap-2">
+                    {client.fitness_level && (
+                      <Badge variant="default">
+                        {FITNESS_LEVEL_LABEL[client.fitness_level] ?? client.fitness_level}
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+                <div className="text-right text-sm text-zinc-400 shrink-0">
+                  <div>{client.weight_kg ? `${client.weight_kg} kg` : '-'}</div>
+                  <div>{client.height_cm ? `${client.height_cm} cm` : '-'}</div>
                 </div>
               </div>
-              <div className="text-right text-sm text-zinc-400 shrink-0">
-                <div>{client.weight_kg ? `${client.weight_kg} kg` : '-'}</div>
-                <div>{client.height_cm ? `${client.height_cm} cm` : '-'}</div>
-              </div>
-            </div>
-          </Card>
-        ))}
+            </Card>
+          ))}
+        </div>
       </div>
 
       <AddClientModal

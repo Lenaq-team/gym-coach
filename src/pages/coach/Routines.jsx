@@ -1,117 +1,113 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
+import { MessageCircle, X } from 'lucide-react'
 import { PageWrapper } from '@/components/layout/PageWrapper'
 import { useAuthStore } from '@/stores/authStore'
-import { useRoutines } from '@/hooks/useRoutines'
-import { Card } from '@/components/ui/Card'
-import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
-import { SkeletonCard } from '@/components/ui/Skeleton'
-import { EmptyState } from '@/components/ui/EmptyState'
+import { ClientFilterBar } from '@/components/coach/routines/ClientFilterBar'
+import { PlanSection } from '@/components/coach/routines/PlanSection'
+import { RoutinesSection } from '@/components/coach/routines/RoutinesSection'
+import { ChatPanel } from '@/components/coach/routines/ChatPanel'
 
-const DIFFICULTY_LABEL = {
-  beginner: 'Principiante',
-  intermediate: 'Intermedio',
-  advanced: 'Avanzado',
-}
-
-const TABS = [
-  { key: 'mine', label: 'Mis Rutinas' },
-  { key: 'templates', label: 'Plantillas' },
+const SECTION_TABS = [
+  { key: 'plan', label: 'Plan' },
+  { key: 'routines', label: 'Rutinas' },
 ]
 
 export default function CoachRoutines() {
-  const navigate = useNavigate()
   const coachId = useAuthStore((s) => s.coachId)
-  const { data: routines, isLoading } = useRoutines(coachId)
-  const [activeTab, setActiveTab] = useState('mine')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [mobileChatOpen, setMobileChatOpen] = useState(false)
 
-  const filtered = routines?.filter((r) =>
-    activeTab === 'templates' ? r.is_template : !r.is_template
-  )
+  const selectedClientId = searchParams.get('client') || null
+  const activeSection = searchParams.get('tab') === 'routines' ? 'routines' : 'plan'
+
+  function setSelectedClientId(clientId) {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      if (clientId) next.set('client', clientId)
+      else next.delete('client')
+      return next
+    })
+  }
+
+  function setActiveSection(section) {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      next.set('tab', section)
+      return next
+    })
+  }
 
   return (
-    <PageWrapper title="Rutinas">
-      <div className="py-4 space-y-4">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-white">Rutinas</h2>
-          <Button size="sm" onClick={() => navigate('/coach/routines/new')}>
-            + Nueva Rutina
-          </Button>
-        </div>
-
-        {/* Tabs */}
-        <div className="flex gap-1 bg-zinc-800 p-1 rounded-lg">
-          {TABS.map((tab) => (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-colors ${
-                activeTab === tab.key
-                  ? 'bg-zinc-700 text-white'
-                  : 'text-zinc-400 hover:text-zinc-300'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Loading */}
-        {isLoading && (
-          <>
-            <SkeletonCard />
-            <SkeletonCard />
-            <SkeletonCard />
-          </>
-        )}
-
-        {/* Empty state */}
-        {!isLoading && filtered?.length === 0 && (
-          <EmptyState
-            icon="📋"
-            title={activeTab === 'templates' ? 'Sin plantillas' : 'Sin rutinas'}
-            description={
-              activeTab === 'templates'
-                ? 'Aún no tienes plantillas. Crea una rutina y márcala como plantilla.'
-                : 'Crea tu primera rutina con el botón + Nueva Rutina.'
-            }
-            action={
-              <Button size="sm" onClick={() => navigate('/coach/routines/new')}>
-                + Nueva Rutina
-              </Button>
-            }
+    <PageWrapper title="Entrenamiento" containerClassName="md:max-w-7xl">
+      <div className="py-4 md:flex md:gap-6">
+        <div className="flex-1 min-w-0 space-y-4">
+          <ClientFilterBar
+            coachId={coachId}
+            selectedClientId={selectedClientId}
+            onSelectClient={setSelectedClientId}
           />
-        )}
 
-        {/* Routine cards */}
-        {!isLoading &&
-          filtered?.map((routine) => (
-            <Card
-              key={routine.id}
-              className="cursor-pointer hover:bg-zinc-800/50 transition-colors"
-              onClick={() => navigate(`/coach/routines/${routine.id}`)}
-            >
-              <div className="space-y-2">
-                <h3 className="font-semibold text-white">{routine.name}</h3>
-                {routine.goal && (
-                  <p className="text-sm text-zinc-400">{routine.goal}</p>
-                )}
-                <div className="flex flex-wrap gap-2">
-                  {routine.difficulty_level && (
-                    <Badge variant="default">
-                      {DIFFICULTY_LABEL[routine.difficulty_level] ?? routine.difficulty_level}
-                    </Badge>
-                  )}
-                  {routine.days_per_week && (
-                    <Badge variant="default">{routine.days_per_week} días/sem</Badge>
-                  )}
-                </div>
-              </div>
-            </Card>
-          ))}
+          {/* Section tabs: Plan vs. Rutinas */}
+          <div className="flex gap-1 bg-zinc-800 p-1 rounded-lg">
+            {SECTION_TABS.map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setActiveSection(tab.key)}
+                className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-colors ${
+                  activeSection === tab.key
+                    ? 'bg-zinc-700 text-white'
+                    : 'text-zinc-400 hover:text-zinc-300'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {activeSection === 'plan' ? (
+            <PlanSection clientId={selectedClientId} coachId={coachId} />
+          ) : (
+            <RoutinesSection coachId={coachId} />
+          )}
+        </div>
+
+        {/* Chat panel column (desktop) */}
+        <div className="hidden md:flex md:w-[380px] shrink-0 md:sticky md:top-4 md:self-start md:h-[calc(100vh-6rem)]">
+          <div className="flex-1 bg-zinc-900 border border-zinc-800 rounded-lg p-3">
+            <ChatPanel coachId={coachId} clientId={selectedClientId} />
+          </div>
+        </div>
       </div>
+
+      {/* Chat panel (mobile): floating action button + full-screen sheet */}
+      <button
+        type="button"
+        onClick={() => setMobileChatOpen(true)}
+        className="md:hidden fixed bottom-20 right-4 z-30 w-12 h-12 rounded-full bg-accent text-black flex items-center justify-center shadow-lg"
+        aria-label="Abrir chat de IA"
+      >
+        <MessageCircle className="w-5 h-5" />
+      </button>
+
+      {mobileChatOpen && (
+        <div className="md:hidden fixed inset-0 z-50 bg-black flex flex-col">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-800">
+            <span className="text-sm font-semibold text-white">Asistente IA</span>
+            <button
+              type="button"
+              onClick={() => setMobileChatOpen(false)}
+              className="text-zinc-400 hover:text-white"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <div className="flex-1 min-h-0 p-3">
+            <ChatPanel coachId={coachId} clientId={selectedClientId} />
+          </div>
+        </div>
+      )}
     </PageWrapper>
   )
 }

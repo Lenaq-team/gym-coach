@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { SkeletonCard } from '@/components/ui/Skeleton'
+import { ClipboardList, ArrowLeft } from 'lucide-react'
 import {
   useRoutines,
   useRoutine,
@@ -231,7 +232,7 @@ function StepConfigure({ selectedRoutine, clientId, coachId, onBack, onClose }) 
     <div className="space-y-4">
       {/* Selected routine summary */}
       <div className="flex items-center gap-2 p-3 bg-zinc-800/50 rounded-lg">
-        <span className="text-accent text-lg">📋</span>
+        <ClipboardList className="w-5 h-5 text-accent" />
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-white truncate">{selectedRoutine.name}</p>
           {selectedRoutine.goal ? (
@@ -315,7 +316,7 @@ function StepConfigure({ selectedRoutine, clientId, coachId, onBack, onClose }) 
           onClick={onBack}
           disabled={isPending}
         >
-          ← Volver
+          <span className="flex items-center justify-center gap-1"><ArrowLeft className="w-4 h-4" /> Volver</span>
         </Button>
         <Button
           type="button"

@@ -68,7 +68,7 @@ export default function CreateRoutine() {
   }
 
   return (
-    <PageWrapper title="Nueva Rutina">
+    <PageWrapper title="Nueva Rutina" containerClassName="md:max-w-2xl">
       <div className="py-4 space-y-4">
         {/* Step indicator */}
         <div className="flex items-center gap-2">

@@ -76,7 +76,7 @@ export default function Login() {
     <div className="min-h-screen bg-[#0F0F0F] flex items-center justify-center px-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-accent mb-2">GymCoach</h1>
+          <img src="/logo.png" alt="Santiago Ruiz - Entrenador Personal" className="h-40 w-auto mx-auto mb-2" />
           <p className="text-zinc-400">Tu compañero de entrenamiento</p>
         </div>
 

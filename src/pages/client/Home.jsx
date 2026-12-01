@@ -7,14 +7,28 @@ import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { SkeletonCard } from '@/components/ui/Skeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
+import {
+  Calendar,
+  ClipboardList,
+  Flame,
+  Zap,
+  Dumbbell,
+  Activity,
+  Wind,
+  Pin,
+  Play,
+  ChevronLeft,
+  ChevronRight,
+  Circle,
+} from 'lucide-react'
 
 const SECTION_TYPE_ICONS = {
-  warmup: '🔥',
-  core: '⚡',
-  main: '💪',
-  cardio: '🏃',
-  cooldown: '🧘',
-  custom: '📌',
+  warmup: Flame,
+  core: Zap,
+  main: Dumbbell,
+  cardio: Activity,
+  cooldown: Wind,
+  custom: Pin,
 }
 
 function buildParamLine(rde, config) {
@@ -69,7 +83,7 @@ function TodayWorkoutView({ activeClientRoutine }) {
   if (!todayDay) {
     return (
       <EmptyState
-        icon="📅"
+        icon={Calendar}
         title="Sin sesión hoy"
         description="Tu rutina no tiene días configurados aún"
       />
@@ -114,7 +128,10 @@ function TodayWorkoutView({ activeClientRoutine }) {
         return (
           <div key={section.id}>
             <div className="flex items-center gap-2 px-1 mb-2">
-              <span className="text-sm">{SECTION_TYPE_ICONS[section.section_type] ?? '•'}</span>
+              {(() => {
+                const SectionIcon = SECTION_TYPE_ICONS[section.section_type] ?? Circle
+                return <SectionIcon className="w-4 h-4 text-zinc-500" />
+              })()}
               <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
                 {section.name}
               </span>
@@ -153,9 +170,9 @@ function TodayWorkoutView({ activeClientRoutine }) {
                       href={ytUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="shrink-0 px-2 py-1 bg-zinc-800 text-zinc-400 hover:text-white rounded-lg text-xs transition-colors"
+                      className="shrink-0 flex items-center gap-1 px-2 py-1 bg-zinc-800 text-zinc-400 hover:text-white rounded-lg text-xs transition-colors"
                     >
-                      ▶ YT
+                      <Play className="w-3.5 h-3.5" /> YT
                     </a>
                   </div>
                 )
@@ -179,7 +196,7 @@ function CarouselNav({ current, total, onPrev, onNext, label }) {
         disabled={current === 0}
         className="w-8 h-8 flex items-center justify-center rounded-lg bg-zinc-800 text-zinc-400 disabled:opacity-30 hover:text-white transition-colors"
       >
-        ‹
+        <ChevronLeft className="w-4 h-4" />
       </button>
 
       <div className="flex flex-col items-center gap-1">
@@ -203,7 +220,7 @@ function CarouselNav({ current, total, onPrev, onNext, label }) {
         disabled={current === total - 1}
         className="w-8 h-8 flex items-center justify-center rounded-lg bg-zinc-800 text-zinc-400 disabled:opacity-30 hover:text-white transition-colors"
       >
-        ›
+        <ChevronRight className="w-4 h-4" />
       </button>
     </div>
   )
@@ -225,8 +242,8 @@ export default function ClientHome() {
     <PageWrapper title="Hoy">
       <div className="py-4 space-y-4">
         <Card>
-          <h2 className="text-2xl font-bold mb-1">
-            Hola, {client?.full_name?.split(' ')[0] || 'Atleta'} 💪
+          <h2 className="text-2xl font-bold mb-1 flex items-center gap-2">
+            Hola, {client?.full_name?.split(' ')[0] || 'Atleta'} <Dumbbell className="w-5 h-5 text-accent" />
           </h2>
           <p className="text-zinc-400">¡Es momento de entrenar!</p>
         </Card>
@@ -235,7 +252,7 @@ export default function ClientHome() {
 
         {!isLoading && activeRoutines.length === 0 && (
           <EmptyState
-            icon="📋"
+            icon={ClipboardList}
             title="Sin rutina activa"
             description="Tu coach aún no ha asignado una rutina. ¡Pronto tendrás tu plan!"
           />

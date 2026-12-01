@@ -27,7 +27,7 @@ export default function ClientProfile() {
 
   if (isLoading) {
     return (
-      <PageWrapper title="Perfil">
+      <PageWrapper title="Perfil" containerClassName="md:max-w-2xl">
         <div className="py-4">
           <SkeletonCard />
         </div>
@@ -36,7 +36,7 @@ export default function ClientProfile() {
   }
 
   return (
-    <PageWrapper title="Perfil">
+    <PageWrapper title="Perfil" containerClassName="md:max-w-2xl">
       <div className="py-4 space-y-4">
         <Card>
           <div className="flex flex-col items-center text-center gap-4">
@@ -92,7 +92,7 @@ export default function ClientProfile() {
         {photos && photos.length > 0 && (
           <Card>
             <h3 className="font-semibold mb-3">Fotos de Progreso</h3>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
               {photos.slice(0, 6).map((photo) => (
                 <div key={photo.id} className="relative aspect-square">
                   <img

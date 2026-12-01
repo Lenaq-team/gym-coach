@@ -8,6 +8,7 @@ import { SkeletonCard } from '@/components/ui/Skeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { formatDate } from '@/utils/formatDate'
 import { formatUnit } from '@/utils/formatUnit'
+import { BarChart3, Trophy } from 'lucide-react'
 
 const TABS = ['Cuerpo', 'PRs']
 
@@ -62,7 +63,7 @@ function BodyTab({ measurements, isLoading }) {
   if (!latest) {
     return (
       <EmptyState
-        icon="📊"
+        icon={BarChart3}
         title="Sin mediciones"
         description="Aún no tienes mediciones registradas. Tu coach las añadirá pronto."
       />
@@ -71,7 +72,7 @@ function BodyTab({ measurements, isLoading }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card>
           <div className="text-3xl font-bold text-accent">{latest.weight_kg || '-'}</div>
           <div className="text-sm text-zinc-400">Peso (kg)</div>
@@ -117,7 +118,7 @@ function PRsTab({ records, isLoading }) {
   if (!records?.length) {
     return (
       <EmptyState
-        icon="🏆"
+        icon={Trophy}
         title="Sin récords personales"
         description="Aún no tienes récords registrados. ¡Sigue entrenando!"
       />
@@ -147,7 +148,9 @@ function PRsTab({ records, isLoading }) {
                 {formatUnit(record.value, record.unit)}
               </div>
               {isRecent(record.recorded_at) && (
-                <Badge variant="success">🏆 Nuevo</Badge>
+                <Badge variant="success">
+                  <span className="flex items-center gap-1"><Trophy className="w-3.5 h-3.5" /> Nuevo</span>
+                </Badge>
               )}
             </div>
           </div>

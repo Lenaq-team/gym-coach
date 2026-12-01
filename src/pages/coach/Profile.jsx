@@ -21,7 +21,7 @@ export default function CoachProfile() {
 
   if (isLoading) {
     return (
-      <PageWrapper title="Perfil">
+      <PageWrapper title="Perfil" containerClassName="md:max-w-2xl">
         <div className="py-4">
           <SkeletonCard />
         </div>
@@ -30,7 +30,7 @@ export default function CoachProfile() {
   }
 
   return (
-    <PageWrapper title="Perfil">
+    <PageWrapper title="Perfil" containerClassName="md:max-w-2xl">
       <div className="py-4 space-y-4">
         <Card>
           <div className="flex flex-col items-center text-center gap-4">
